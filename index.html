@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yapay Zeka Hizmeti</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 0; }
+      header { padding: 32px; text-align: center; background: #0f172a; color: #fff; }
+      main { max-width: 840px; margin: 24px auto; padding: 0 16px; }
+      .card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 16px 0; }
+      input, textarea { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+      button { background: #2563eb; color: #fff; border: 0; padding: 12px 16px; border-radius: 8px; cursor: pointer; }
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      .prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+      .small { color: #64748b; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Yapay Zeka Çalışanları</h1>
+      <p>Researcher + Writer ile üretkenlik. Yerel modeller ve bulut esnekliği.</p>
+    </header>
+    <main>
+      <section class="card">
+        <h2>Fiyatlandırma</h2>
+        <div class="prices">
+          <div class="card">
+            <h3>Starter</h3>
+            <p>Ayda 10K token</p>
+            <p class="small">E-posta desteği</p>
+          </div>
+          <div class="card">
+            <h3>Pro</h3>
+            <p>Ayda 100K token</p>
+            <p class="small">Öncelikli kuyruk + RAG</p>
+          </div>
+          <div class="card">
+            <h3>Enterprise</h3>
+            <p>On‑prem Docker</p>
+            <p class="small">SSO, SLA</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Erken Kayıt</h2>
+        <form id="waitlistForm" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="waitlist" />
+          <p style="display:none">
+            <label>Don’t fill this out if you're human: <input name="bot-field" /></label>
+          </p>
+          <label>Ad Soyad
+            <input type="text" name="name" placeholder="Adın" />
+          </label>
+          <label>E‑posta
+            <input type="email" name="email" placeholder="email@adresin.com" required />
+          </label>
+          <label>Not
+            <textarea name="note" rows="3" placeholder="İhtiyacın nedir?" ></textarea>
+          </label>
+          <button type="submit">Listeye Katıl</button>
+          <p id="status" class="small"></p>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      // Ücretsiz barındırma için (GitHub Pages/Netlify/Vercel):
+      // Eğer bir ücretsiz form hizmeti (Formspree, Getform, Netlify Forms) uç noktan varsa
+      // aşağıdaki değişkeni o URL ile doldur. Doldurulmazsa yerel API'ye gönderir.
+      // Örnek: window.FREE_FORM_ENDPOINT = 'https://formspree.io/f/xxxxxxxx';
+      window.FREE_FORM_ENDPOINT = window.FREE_FORM_ENDPOINT || null;
+      // Netlify Forms tespiti: netlify.app alanında barındırılıyorsa yerel submit'e izin ver
+      const NETLIFY_FORMS = location.host.endsWith('netlify.app');
+
+      const form = document.getElementById('waitlistForm');
+      const statusEl = document.getElementById('status');
+      form.addEventListener('submit', async (e) => {
+        if (NETLIFY_FORMS && !window.FREE_FORM_ENDPOINT) {
+          // Netlify Forms backend'i doğal form gönderimini işler; JS ile engellemeyelim
+          return;
+        }
+        e.preventDefault();
+        statusEl.textContent = 'Gönderiliyor…';
+        const data = Object.fromEntries(new FormData(form).entries());
+        try {
+          const endpoint = window.FREE_FORM_ENDPOINT || '/api/v1/waitlist';
+          const isExternal = !!window.FREE_FORM_ENDPOINT;
+          const payload = isExternal ? data : JSON.stringify(data);
+          const headers = isExternal ? {} : { 'Content-Type': 'application/json' };
+
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: isExternal ? new URLSearchParams(payload) : payload
+          });
+          if (!res.ok) throw new Error('Hata: ' + res.status);
+          statusEl.textContent = 'Kaydedildi! Teşekkürler.';
+          form.reset();
+        } catch (err) {
+          statusEl.textContent = 'Gönderilemedi: ' + err.message;
+        }
+      });
+    </script>
+  </body>
+  </html>
+
+
